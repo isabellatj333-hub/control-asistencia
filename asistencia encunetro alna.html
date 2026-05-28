@@ -1,0 +1,399 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);font-size:14px;color:var(--color-text-primary)}
+.app{width:100%;min-height:600px;background:var(--color-background-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+.topbar{background:#1464A5;padding:10px 16px;display:flex;align-items:center;gap:12px;color:#fff}
+.topbar .title{font-size:15px;font-weight:500}
+.topbar .subtitle{font-size:12px;opacity:.75}
+.nav{display:flex;background:#0F4F87;border-bottom:1px solid #0A3A64}
+.nav button{flex:1;padding:9px 4px;background:none;border:none;color:rgba(255,255,255,.65);font-size:12px;cursor:pointer;transition:all .15s;font-weight:400;border-bottom:2px solid transparent}
+.nav button.active{color:#fff;border-bottom:2px solid #7EC8FF;background:rgba(255,255,255,.07)}
+.nav button:hover:not(.active){color:#fff;background:rgba(255,255,255,.05)}
+.screen{display:none;padding:16px;gap:12px;flex-direction:column}
+.screen.active{display:flex}
+.card{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:14px 16px}
+.card h3{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:12px;text-transform:uppercase;letter-spacing:.04em}
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;text-align:center}
+.metric .num{font-size:26px;font-weight:500;line-height:1.1}
+.metric .lbl{font-size:11px;color:var(--color-text-secondary);margin-top:4px}
+.metric.blue .num{color:#1464A5}
+.metric.green .num{color:#3B6D11}
+.metric.amber .num{color:#854F0B}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-align:left;padding:6px 8px;border-bottom:0.5px solid var(--color-border-tertiary);text-transform:uppercase;letter-spacing:.04em}
+td{padding:8px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500}
+.badge.green{background:#EAF3DE;color:#3B6D11}
+.badge.amber{background:#FAEEDA;color:#854F0B}
+.badge.red{background:#FCEBEB;color:#A32D2D}
+.pct-bar{width:100%;height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden;margin-top:3px}
+.pct-fill{height:100%;border-radius:3px;transition:width .3s}
+.btn{padding:8px 16px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;font-size:13px;font-weight:500;color:var(--color-text-primary);transition:all .15s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn.primary{background:#1464A5;color:#fff;border-color:#1464A5}
+.btn.primary:hover{background:#0F4F87}
+.btn.danger{background:#FCEBEB;color:#A32D2D;border-color:#F7C1C1}
+.check-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.check-row:last-child{border-bottom:none}
+.check-row .name{font-size:13px}
+.toggle{display:flex;gap:6px}
+.pres-btn,.aus-btn{padding:5px 12px;border-radius:999px;border:0.5px solid var(--color-border-tertiary);cursor:pointer;font-size:12px;font-weight:500;transition:all .15s;background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.pres-btn.active{background:#EAF3DE;border-color:#C0DD97;color:#3B6D11}
+.aus-btn.active{background:#FCEBEB;border-color:#F7C1C1;color:#A32D2D}
+select,input[type=text]{padding:7px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px;width:100%}
+.row{display:flex;gap:10px;align-items:flex-end}
+.row>*{flex:1}
+.section-title{font-size:14px;font-weight:500;margin-bottom:8px}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:var(--color-background-info);color:var(--color-text-info)}
+.alert{background:#E6F1FB;border-radius:var(--border-radius-md);padding:10px 14px;font-size:13px;color:#0C447C;border:0.5px solid #B5D4F4}
+.encuentro-chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);margin:3px 3px 3px 0;cursor:pointer}
+.encuentro-chip.sel{background:#E6F1FB;border-color:#B5D4F4;color:#185FA5;font-weight:500}
+</style>
+
+<h2 class="sr-only">App de control de asistencia — prototipo interactivo con pantallas de inicio, registro de encuentro, resumen de estudiantes y administración</h2>
+
+<div class="app">
+  <div class="topbar">
+    <i class="ti ti-clipboard-check" style="font-size:20px" aria-hidden="true"></i>
+    <div>
+      <div class="title">Control de Asistencia</div>
+      <div class="subtitle">Sistema de registro de encuentros</div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="active" onclick="goTo('inicio')"><i class="ti ti-home" style="font-size:15px;display:block;margin:0 auto 2px"></i>Inicio</button>
+    <button onclick="goTo('registrar')"><i class="ti ti-pencil" style="font-size:15px;display:block;margin:0 auto 2px"></i>Registrar</button>
+    <button onclick="goTo('resumen')"><i class="ti ti-chart-bar" style="font-size:15px;display:block;margin:0 auto 2px"></i>Resumen</button>
+    <button onclick="goTo('admin')"><i class="ti ti-settings" style="font-size:15px;display:block;margin:0 auto 2px"></i>Admin</button>
+  </div>
+
+  <!-- INICIO -->
+  <div class="screen active" id="screen-inicio">
+    <div class="metric-grid">
+      <div class="metric blue"><div class="num" id="met-encuentros">0</div><div class="lbl">Encuentros registrados</div></div>
+      <div class="metric green"><div class="num" id="met-estudiantes">0</div><div class="lbl">Estudiantes</div></div>
+      <div class="metric amber"><div class="num" id="met-pct">0%</div><div class="lbl">Asistencia promedio</div></div>
+    </div>
+    <div class="card">
+      <h3>Últimos encuentros</h3>
+      <div id="lista-encuentros-home"><div style="color:var(--color-text-secondary);font-size:13px">No hay encuentros aún. Ve a <b>Admin</b> para agregar estudiantes y encuentros.</div></div>
+    </div>
+    <div class="card" id="alertas-card" style="display:none">
+      <h3>Alertas de baja asistencia</h3>
+      <div id="lista-alertas"></div>
+    </div>
+  </div>
+
+  <!-- REGISTRAR -->
+  <div class="screen" id="screen-registrar">
+    <div class="card">
+      <h3>Seleccionar encuentro</h3>
+      <div id="chips-encuentros" style="margin-bottom:4px"><div style="color:var(--color-text-secondary);font-size:13px">Agrega encuentros desde Admin.</div></div>
+    </div>
+    <div class="card" id="card-lista-asistencia" style="display:none">
+      <h3>Marcar asistencia</h3>
+      <div id="lista-asistencia"></div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn" onclick="marcarTodos(true)"><i class="ti ti-check" aria-hidden="true"></i> Todos presentes</button>
+        <button class="btn" onclick="marcarTodos(false)"><i class="ti ti-x" aria-hidden="true"></i> Todos ausentes</button>
+        <button class="btn primary" style="margin-left:auto" onclick="guardarAsistencia()"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button>
+      </div>
+    </div>
+    <div id="msg-guardado" style="display:none" class="alert"><i class="ti ti-circle-check" aria-hidden="true"></i> Asistencia guardada correctamente.</div>
+  </div>
+
+  <!-- RESUMEN -->
+  <div class="screen" id="screen-resumen">
+    <div class="card">
+      <h3>Asistencia por estudiante</h3>
+      <table>
+        <thead><tr><th>Estudiante</th><th>Asistencias</th><th>%</th><th>Estado</th></tr></thead>
+        <tbody id="tabla-resumen"><tr><td colspan="4" style="color:var(--color-text-secondary)">Sin datos aún.</td></tr></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Asistencia por encuentro</h3>
+      <table>
+        <thead><tr><th>Encuentro</th><th>Presentes</th><th>Ausentes</th><th>%</th></tr></thead>
+        <tbody id="tabla-encuentros"><tr><td colspan="4" style="color:var(--color-text-secondary)">Sin datos aún.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="screen" id="screen-admin">
+    <div class="card">
+      <h3>Agregar estudiantes</h3>
+      <div class="row">
+        <div><label style="font-size:12px;color:var(--color-text-secondary)">Nombre del estudiante</label><input type="text" id="inp-estudiante" placeholder="Ej: María García" onkeydown="if(event.key==='Enter')agregarEstudiante()"></div>
+        <div style="flex:0"><button class="btn primary" onclick="agregarEstudiante()" style="white-space:nowrap;margin-top:16px">+ Agregar</button></div>
+      </div>
+      <div id="lista-est-admin" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px"></div>
+    </div>
+    <div class="card">
+      <h3>Agregar encuentros</h3>
+      <div class="row">
+        <div><label style="font-size:12px;color:var(--color-text-secondary)">Nombre del encuentro</label><input type="text" id="inp-encuentro" placeholder="Ej: Encuentro 1 — 15 May" onkeydown="if(event.key==='Enter')agregarEncuentro()"></div>
+        <div style="flex:0"><button class="btn primary" onclick="agregarEncuentro()" style="white-space:nowrap;margin-top:16px">+ Agregar</button></div>
+      </div>
+      <div id="lista-enc-admin" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px"></div>
+    </div>
+    <div class="card" style="border:0.5px solid #F7C1C1">
+      <h3 style="color:#A32D2D">Reiniciar datos</h3>
+      <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:10px">Elimina todos los registros de asistencia (mantiene estudiantes y encuentros).</p>
+      <button class="btn danger" onclick="reiniciarAsistencia()">Reiniciar asistencia</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let estudiantes = [];
+let encuentros = [];
+let asistencia = {};
+let encuentroActual = null;
+let asistenciaTemp = {};
+
+function goTo(screen){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+screen).classList.add('active');
+  const idx = ['inicio','registrar','resumen','admin'].indexOf(screen);
+  document.querySelectorAll('.nav button')[idx].classList.add('active');
+  if(screen==='inicio') renderInicio();
+  if(screen==='registrar') renderRegistrar();
+  if(screen==='resumen') renderResumen();
+  if(screen==='admin') renderAdmin();
+}
+
+function agregarEstudiante(){
+  const inp = document.getElementById('inp-estudiante');
+  const nombre = inp.value.trim();
+  if(!nombre) return;
+  if(estudiantes.includes(nombre)){inp.value='';return;}
+  estudiantes.push(nombre);
+  inp.value='';
+  renderAdmin();
+  renderInicio();
+}
+
+function eliminarEstudiante(n){
+  estudiantes = estudiantes.filter(e=>e!==n);
+  Object.keys(asistencia).forEach(enc=>{
+    if(asistencia[enc]) delete asistencia[enc][n];
+  });
+  renderAdmin();
+  renderInicio();
+}
+
+function agregarEncuentro(){
+  const inp = document.getElementById('inp-encuentro');
+  const nombre = inp.value.trim();
+  if(!nombre) return;
+  if(encuentros.includes(nombre)){inp.value='';return;}
+  encuentros.push(nombre);
+  inp.value='';
+  renderAdmin();
+  renderInicio();
+  renderRegistrar();
+}
+
+function eliminarEncuentro(n){
+  encuentros = encuentros.filter(e=>e!==n);
+  delete asistencia[n];
+  if(encuentroActual===n) encuentroActual=null;
+  renderAdmin();
+  renderInicio();
+  renderRegistrar();
+}
+
+function reiniciarAsistencia(){
+  if(confirm('¿Reiniciar todos los registros de asistencia?')){
+    asistencia={};
+    encuentroActual=null;
+    renderInicio();
+    renderRegistrar();
+    renderResumen();
+  }
+}
+
+function renderAdmin(){
+  const lea = document.getElementById('lista-est-admin');
+  lea.innerHTML = estudiantes.length===0
+    ? '<span style="color:var(--color-text-secondary);font-size:13px">Sin estudiantes.</span>'
+    : estudiantes.map(e=>`<span style="display:inline-flex;align-items:center;gap:6px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:999px;padding:4px 10px;font-size:12px">${e}<button onclick="eliminarEstudiante('${e.replace(/'/g,"\\'")}\')" style="background:none;border:none;cursor:pointer;color:var(--color-text-secondary);font-size:14px;line-height:1;padding:0">×</button></span>`).join('');
+  const lec = document.getElementById('lista-enc-admin');
+  lec.innerHTML = encuentros.length===0
+    ? '<span style="color:var(--color-text-secondary);font-size:13px">Sin encuentros.</span>'
+    : encuentros.map(e=>`<span style="display:inline-flex;align-items:center;gap:6px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:999px;padding:4px 10px;font-size:12px">${e}<button onclick="eliminarEncuentro('${e.replace(/'/g,"\\'")}\')" style="background:none;border:none;cursor:pointer;color:var(--color-text-secondary);font-size:14px;line-height:1;padding:0">×</button></span>`).join('');
+}
+
+function renderRegistrar(){
+  const chips = document.getElementById('chips-encuentros');
+  if(encuentros.length===0){
+    chips.innerHTML='<div style="color:var(--color-text-secondary);font-size:13px">Agrega encuentros desde Admin.</div>';
+    document.getElementById('card-lista-asistencia').style.display='none';
+    return;
+  }
+  chips.innerHTML = encuentros.map(e=>`<span class="encuentro-chip${encuentroActual===e?' sel':''}" onclick="selEncuentro('${e.replace(/'/g,"\\'")}\')">${e}${asistencia[e]?' <i class=\'ti ti-check\' style=\'font-size:11px;color:#3B6D11\'></i>':''}</span>`).join('');
+  if(encuentroActual) mostrarListaAsistencia();
+  else document.getElementById('card-lista-asistencia').style.display='none';
+}
+
+function selEncuentro(enc){
+  encuentroActual = enc;
+  asistenciaTemp = {};
+  if(asistencia[enc]){
+    Object.assign(asistenciaTemp, asistencia[enc]);
+  } else {
+    estudiantes.forEach(e=>asistenciaTemp[e]=null);
+  }
+  document.getElementById('msg-guardado').style.display='none';
+  renderRegistrar();
+  mostrarListaAsistencia();
+}
+
+function mostrarListaAsistencia(){
+  const card = document.getElementById('card-lista-asistencia');
+  card.style.display='block';
+  const lista = document.getElementById('lista-asistencia');
+  if(estudiantes.length===0){
+    lista.innerHTML='<div style="color:var(--color-text-secondary);font-size:13px">Agrega estudiantes desde Admin.</div>';
+    return;
+  }
+  lista.innerHTML = estudiantes.map(e=>{
+    const val = asistenciaTemp[e];
+    return `<div class="check-row">
+      <span class="name">${e}</span>
+      <div class="toggle">
+        <button class="pres-btn${val===true?' active':''}" onclick="setAsistencia('${e.replace(/'/g,"\\'")}', true)"><i class="ti ti-check" style="font-size:12px" aria-hidden="true"></i> Presente</button>
+        <button class="aus-btn${val===false?' active':''}" onclick="setAsistencia('${e.replace(/'/g,"\\'")}', false)"><i class="ti ti-x" style="font-size:12px" aria-hidden="true"></i> Ausente</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setAsistencia(est, val){
+  asistenciaTemp[est] = val;
+  mostrarListaAsistencia();
+}
+
+function marcarTodos(val){
+  estudiantes.forEach(e=>asistenciaTemp[e]=val);
+  mostrarListaAsistencia();
+}
+
+function guardarAsistencia(){
+  if(!encuentroActual) return;
+  const sinMarcar = estudiantes.filter(e=>asistenciaTemp[e]===null||asistenciaTemp[e]===undefined);
+  if(sinMarcar.length>0 && !confirm(`Hay ${sinMarcar.length} estudiante(s) sin marcar. ¿Guardar de todas formas?`)) return;
+  asistencia[encuentroActual] = {...asistenciaTemp};
+  document.getElementById('msg-guardado').style.display='block';
+  renderRegistrar();
+  renderInicio();
+}
+
+function renderInicio(){
+  document.getElementById('met-encuentros').textContent = Object.keys(asistencia).length;
+  document.getElementById('met-estudiantes').textContent = estudiantes.length;
+  const pct = calcPctGlobal();
+  document.getElementById('met-pct').textContent = isNaN(pct)?'—':pct+'%';
+
+  const lista = document.getElementById('lista-encuentros-home');
+  if(encuentros.length===0){
+    lista.innerHTML='<div style="color:var(--color-text-secondary);font-size:13px">No hay encuentros aún. Ve a <b>Admin</b> para agregar estudiantes y encuentros.</div>';
+  } else {
+    lista.innerHTML = encuentros.slice(-4).reverse().map(enc=>{
+      const reg = asistencia[enc];
+      const presentes = reg ? Object.values(reg).filter(v=>v===true).length : null;
+      const total = estudiantes.length;
+      const p = (reg && total>0) ? Math.round(presentes/total*100) : null;
+      return `<div class="check-row">
+        <span style="font-size:13px;font-weight:500">${enc}</span>
+        ${reg ? `<span class="badge ${p>=75?'green':p>=50?'amber':'red'}">${presentes}/${total} — ${p}%</span>` : '<span style="font-size:12px;color:var(--color-text-secondary)">Sin registrar</span>'}
+      </div>`;
+    }).join('');
+  }
+
+  const alertas = document.getElementById('alertas-card');
+  const listaAlertas = document.getElementById('lista-alertas');
+  const bajos = estudiantes.filter(e=>{
+    const p = calcPctEstudiante(e);
+    return !isNaN(p) && p < 70;
+  });
+  if(bajos.length>0){
+    alertas.style.display='block';
+    listaAlertas.innerHTML = bajos.map(e=>{
+      const p = calcPctEstudiante(e);
+      return `<div class="check-row"><span style="font-size:13px">${e}</span><span class="badge red">${p}% asistencia</span></div>`;
+    }).join('');
+  } else {
+    alertas.style.display='none';
+  }
+}
+
+function calcPctEstudiante(est){
+  const encRegistrados = Object.keys(asistencia);
+  if(encRegistrados.length===0) return NaN;
+  const asistidos = encRegistrados.filter(enc=>asistencia[enc]&&asistencia[enc][est]===true).length;
+  return Math.round(asistidos/encRegistrados.length*100);
+}
+
+function calcPctGlobal(){
+  const encReg = Object.keys(asistencia);
+  if(encReg.length===0||estudiantes.length===0) return NaN;
+  let total=0,pres=0;
+  encReg.forEach(enc=>{
+    estudiantes.forEach(e=>{
+      const v = asistencia[enc]&&asistencia[enc][e];
+      if(v===true||v===false){total++;if(v===true)pres++;}
+    });
+  });
+  return total===0?NaN:Math.round(pres/total*100);
+}
+
+function renderResumen(){
+  const tbody = document.getElementById('tabla-resumen');
+  const encReg = Object.keys(asistencia);
+  if(estudiantes.length===0||encReg.length===0){
+    tbody.innerHTML='<tr><td colspan="4" style="color:var(--color-text-secondary)">Registra asistencia primero.</td></tr>';
+  } else {
+    tbody.innerHTML = estudiantes.map(e=>{
+      const asistidos = encReg.filter(enc=>asistencia[enc]&&asistencia[enc][e]===true).length;
+      const pct = Math.round(asistidos/encReg.length*100);
+      const badgeClass = pct>=75?'green':pct>=50?'amber':'red';
+      return `<tr>
+        <td style="font-weight:500">${e}</td>
+        <td>${asistidos} / ${encReg.length}</td>
+        <td><div>${pct}%</div><div class="pct-bar"><div class="pct-fill" style="width:${pct}%;background:${pct>=75?'#639922':pct>=50?'#BA7517':'#E24B4A'}"></div></div></td>
+        <td><span class="badge ${badgeClass}">${pct>=75?'Cumple':pct>=50?'Regular':'Bajo'}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  const tbodyEnc = document.getElementById('tabla-encuentros');
+  if(encuentros.length===0){
+    tbodyEnc.innerHTML='<tr><td colspan="4" style="color:var(--color-text-secondary)">Sin encuentros.</td></tr>';
+  } else {
+    tbodyEnc.innerHTML = encuentros.map(enc=>{
+      const reg = asistencia[enc];
+      if(!reg) return `<tr><td style="font-weight:500">${enc}</td><td colspan="3" style="color:var(--color-text-secondary)">Sin registrar</td></tr>`;
+      const pres = Object.values(reg).filter(v=>v===true).length;
+      const aus = Object.values(reg).filter(v=>v===false).length;
+      const total = estudiantes.length;
+      const pct = total>0?Math.round(pres/total*100):0;
+      return `<tr>
+        <td style="font-weight:500">${enc}</td>
+        <td><span class="badge green">${pres}</span></td>
+        <td><span class="badge red">${aus}</span></td>
+        <td><div>${pct}%</div><div class="pct-bar"><div class="pct-fill" style="width:${pct}%;background:${pct>=75?'#639922':pct>=50?'#BA7517':'#E24B4A'}"></div></div></td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+renderAdmin();
+renderInicio();
+</script>
